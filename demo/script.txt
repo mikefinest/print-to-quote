@@ -1,0 +1,23 @@
+PRINT-TO-QUOTE — SALES DEMO SCRIPT (Target: ~100 seconds | 253 words)
+Voice Direction: Enthusiastic, natural, conversational founder/sales tone (ElevenLabs — Chris / Brian / Adam)
+
+[0:00 – 0:15] SCENE 1: THE $45B GOLDMINE
+"Quick look at one of the most overlooked software goldmines in America: there are over seventeen thousand CNC machine shops in the U.S., generating forty-five billion dollars a year."
+
+[0:15 – 0:32] SCENE 2: THE SMALL-SHOP QUOTING BOTTLENECK
+"Eighty-three percent of them are small shops under twenty employees averaging nearly a million bucks in revenue. Yet every single morning, owners are stuck opening customer PDF blueprints and keying quotes by hand in Excel—because three-hundred-dollar-a-seat ERPs are total overkill."
+
+[0:32 – 0:46] SCENE 3: LIVE WALKTHROUGH — 1-CLICK SAMPLE BLUEPRINT
+"That's why we built Print-to-Quote. Drop in any customer PDF blueprint—or hit Try Sample Drawing for a one-click test. Instantly, it reads only what's printed on the drawing: alloy, dimensions, tolerances, and finish."
+
+[0:46 – 1:04] SCENE 4: LIVE WALKTHROUGH — ESTIMATOR TIMES & REAL-TIME PRICING
+"Notice our strict shop-floor rule: AI never guesses setup or cycle times. The estimator types their own numbers—say forty-five minutes setup and twelve minutes cycle—and watches unit prices across ten, fifty, and one hundred pieces calculate live on every keystroke."
+
+[1:04 – 1:21] SCENE 5: LIVE WALKTHROUGH — SHOP RATE, HISTORY & PDF EXPORT
+"Step three gives the owner live control over shop hourly rate and material markup, saves every job to a searchable quote history, and exports a clean, branded PDF quote ready to attach and email—in under sixty seconds flat."
+
+[1:21 – 1:30] SCENE 6: READY-TO-SEND PDF QUOTE REVEAL
+"Look at that finished quote: part specs, quantity breaks, volume savings, and PO sign-off—no spreadsheets, no formatting headaches."
+
+[1:30 – 1:42] SCENE 7: CLEAR CLOSE & PRICING
+"At a simple hundred to one-fifty a month, Print-to-Quote pays for itself on day one and gives small shop owners hours back every single week. Try the live app right now."

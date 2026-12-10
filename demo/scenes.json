@@ -1,0 +1,101 @@
+[
+  {
+    "id": "scene_01_market",
+    "chapter": "01 / THE OPPORTUNITY",
+    "type": "stat_hero",
+    "duration_sec": 14.5,
+    "headline": "A $45 Billion U.S. Market Stuck in Excel",
+    "subhead": "Real U.S. CNC machine shop data",
+    "stats": [
+      { "value": "17,000+", "label": "U.S. Machine Shops", "accent": "blue" },
+      { "value": "$45B", "label": "Annual Industry Revenue", "accent": "emerald" },
+      { "value": "83%", "label": "Small Shops (<20 Employees)", "accent": "amber" }
+    ],
+    "narration": "Quick look at one of the most overlooked software goldmines in America: there are over seventeen thousand CNC machine shops in the U.S., generating forty-five billion dollars a year."
+  },
+  {
+    "id": "scene_02_pain",
+    "chapter": "02 / THE BOTTLENECK",
+    "type": "problem_contrast",
+    "duration_sec": 16.5,
+    "headline": "~$1M Average Revenue. Still Quoting PDFs by Hand.",
+    "left_title": "Today's Broken Options",
+    "left_bullets": [
+      "Re-typing customer PDF prints into Excel spreadsheets",
+      "Slow turnaround loses RFQs to faster shops",
+      "$300+/seat ERPs are bloated, slow overkill"
+    ],
+    "right_title": "What Small Shops Actually Want",
+    "right_bullets": [
+      "Drop a PDF blueprint and extract printed specs",
+      "Estimator enters their own setup & cycle minutes",
+      "Send a sharp PDF quote in under 60 seconds"
+    ],
+    "narration": "Eighty-three percent of them are small shops under twenty employees averaging nearly a million bucks in revenue. Yet every single morning, owners are stuck opening customer PDF blueprints and keying quotes by hand in Excel—because three-hundred-dollar-a-seat ERPs are total overkill."
+  },
+  {
+    "id": "scene_03_upload",
+    "chapter": "03 / STEP 1 — UPLOAD BLUEPRINT",
+    "type": "screenshot_motion",
+    "duration_sec": 14.0,
+    "image": "demo/assets/demo_01_upload.png",
+    "zoom_start": 1.0,
+    "zoom_end": 1.13,
+    "focus_x": 0.52,
+    "focus_y": 0.72,
+    "callout": "1-Click Sample Blueprint  •  6061 Aluminum Mounting Bracket",
+    "narration": "That's why we built Print-to-Quote. Drop in any customer PDF blueprint—or hit Try Sample Drawing for a one-click test. Instantly, it reads only what's printed on the drawing: alloy, dimensions, tolerances, and finish."
+  },
+  {
+    "id": "scene_04_times",
+    "chapter": "04 / STEP 2 — ESTIMATOR TIMES & LIVE PRICING",
+    "type": "screenshot_motion",
+    "duration_sec": 17.5,
+    "image": "demo/assets/demo_03_step2_priced.png",
+    "zoom_start": 1.02,
+    "zoom_end": 1.18,
+    "focus_x": 0.74,
+    "focus_y": 0.56,
+    "callout": "Strict Rule: Human-Entered Setup & Cycle Min  •  Live 10 / 50 / 100 Pricing",
+    "narration": "Notice our strict shop-floor rule: AI never guesses setup or cycle times. The estimator types their own numbers—say forty-five minutes setup and twelve minutes cycle—and watches unit prices across ten, fifty, and one hundred pieces calculate live on every keystroke."
+  },
+  {
+    "id": "scene_05_quote",
+    "chapter": "05 / STEP 3 — SHOP RATE, HISTORY & PDF EXPORT",
+    "type": "screenshot_motion",
+    "duration_sec": 16.5,
+    "image": "demo/assets/demo_05_export_history.png",
+    "zoom_start": 1.0,
+    "zoom_end": 1.12,
+    "focus_x": 0.45,
+    "focus_y": 0.58,
+    "callout": "Editable Shop Rate & Markup  •  Searchable History  •  1-Click PDF Export",
+    "narration": "Step three gives the owner live control over shop hourly rate and material markup, saves every job to a searchable quote history, and exports a clean, branded PDF quote ready to attach and email—in under sixty seconds flat."
+  },
+  {
+    "id": "scene_06_pdf",
+    "chapter": "06 / FINISHED CUSTOMER PDF QUOTE",
+    "type": "pdf_showcase",
+    "duration_sec": 9.0,
+    "image": "demo/assets/QT-2026-1043_BRK-6061-042.pdf.png",
+    "headline": "Customer-Ready PDF Quote",
+    "bullets": [
+      "Branded machine shop header & Quote #",
+      "Part specs, material, tolerance & finish",
+      "10 / 50 / 100 quantity-break pricing & savings",
+      "Terms & PO acceptance signature line"
+    ],
+    "narration": "Look at that finished quote: part specs, quantity breaks, volume savings, and PO sign-off—no spreadsheets, no formatting headaches."
+  },
+  {
+    "id": "scene_07_close",
+    "chapter": "07 / SIMPLE PRICING — LIVE NOW",
+    "type": "cta_close",
+    "duration_sec": 12.0,
+    "headline": "Print-to-Quote",
+    "price_badge": "$100 – $150 / month",
+    "subhead": "No $300+/seat ERP bloat. Saves small machine shop owners hours every single week.",
+    "url": "mikefinest.github.io/print-to-quote",
+    "narration": "At a simple hundred to one-fifty a month, Print-to-Quote pays for itself on day one and gives small shop owners hours back every single week. Try the live app right now."
+  }
+]
