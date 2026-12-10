@@ -9,6 +9,7 @@ Usage:
   2. Run: ./.venv/bin/python demo/build_demo_video.py
 """
 
+import asyncio
 import json
 import math
 import os
@@ -20,6 +21,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+import edge_tts
 import imageio_ffmpeg
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -35,6 +37,8 @@ FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
 
 # ElevenLabs default upbeat, natural founder-style voice ("Chris")
 DEFAULT_ELEVEN_VOICE = "iP95p4xoKVk53GoZ742B"
+# Free expressive Microsoft Azure Neural voice (warm, upbeat, human conversational)
+DEFAULT_NEURAL_VOICE = "en-US-AndrewMultilingualNeural"
 
 
 def load_dotenv(path: Path) -> dict:
@@ -415,6 +419,14 @@ def render_cta_close(scene: dict, local_t: float) -> Image.Image:
     return img.convert("RGB")
 
 
+def measure_audio_duration(audio_path: Path) -> float:
+    proc = subprocess.run([FFMPEG, "-i", str(audio_path)], capture_output=True, text=True)
+    m = re.search(r"Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)", proc.stderr)
+    if not m:
+        return 12.0
+    return int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3))
+
+
 def generate_elevenlabs_audio(text: str, out_mp3: Path, api_key: str, voice_id: str) -> float:
     """Call ElevenLabs expressive TTS API and return exact clip duration in seconds."""
     url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}"
@@ -442,12 +454,28 @@ def generate_elevenlabs_audio(text: str, out_mp3: Path, api_key: str, voice_id: 
     with urllib.request.urlopen(req, timeout=45) as resp:
         out_mp3.write_bytes(resp.read())
 
-    # Measure exact duration using ffmpeg stderr
-    proc = subprocess.run([FFMPEG, "-i", str(out_mp3)], capture_output=True, text=True)
-    m = re.search(r"Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)", proc.stderr)
-    if not m:
-        return 12.0
-    return int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3))
+    return measure_audio_duration(out_mp3)
+
+
+def generate_edge_neural_audio(text: str, out_mp3: Path, voice_name: str = DEFAULT_NEURAL_VOICE) -> float:
+    """Generate warm, upbeat expressive neural narration via Microsoft Azure Neural TTS (zero API key)."""
+    import time
+    clean_text = text.replace("—", ", ").replace("–", " to ")
+
+    async def _synth():
+        comm = edge_tts.Communicate(text=clean_text, voice=voice_name, rate="-3%")
+        await comm.save(str(out_mp3))
+
+    last_err = None
+    for attempt in range(4):
+        try:
+            asyncio.run(_synth())
+            if out_mp3.exists() and out_mp3.stat().st_size > 1000:
+                return measure_audio_duration(out_mp3)
+        except Exception as err:
+            last_err = err
+            time.sleep(1.2 * (attempt + 1))
+    raise RuntimeError(f"Neural TTS failed after retries: {last_err}")
 
 
 def concat_scene_audio(audio_items: list, out_wav: Path, pause_sec: float = 0.35):
@@ -493,30 +521,37 @@ def main():
     TMP_DIR.mkdir(parents=True, exist_ok=True)
 
     dotenv = load_dotenv(ROOT / ".env")
-    eleven_key = os.environ.get("ELEVENLABS_API_KEY") or dotenv.get("ELEVENLABS_API_KEY", "")
+    raw_eleven = (os.environ.get("ELEVENLABS_API_KEY") or dotenv.get("ELEVENLABS_API_KEY", "")).strip()
+    has_real_eleven = bool(raw_eleven) and raw_eleven != "sk_your_actual_key_here" and len(raw_eleven) >= 28
     voice_id = os.environ.get("ELEVENLABS_VOICE_ID") or dotenv.get("ELEVENLABS_VOICE_ID") or DEFAULT_ELEVEN_VOICE
 
     scenes = json.loads(SCENES_PATH.read_text())
 
-    # Optional ElevenLabs studio voiceover pass
-    master_audio = None
-    pause_sec = 0.35
-    if eleven_key.strip():
+    # Expressive Voiceover Pass (ElevenLabs if real key present, else free Microsoft Neural Voice)
+    pause_sec = 0.40
+    audio_items = []
+    if has_real_eleven:
         print(f"[Voiceover] Generating expressive ElevenLabs narration (voice={voice_id})...")
-        audio_items = []
         for s in scenes:
             mp3 = TMP_DIR / f"{s['id']}.mp3"
-            dur = generate_elevenlabs_audio(s["narration"], mp3, eleven_key.strip(), voice_id)
+            dur = generate_elevenlabs_audio(s["narration"], mp3, raw_eleven, voice_id)
             s["duration_sec"] = round(dur + pause_sec, 2)
             audio_items.append((mp3, dur))
             print(f"  - {s['id']}: {dur:.2f}s spoken")
-        master_audio = TMP_DIR / "master_voiceover.wav"
-        concat_scene_audio(audio_items, master_audio, pause_sec=pause_sec)
-        output_mp4 = OUT_DIR / "print-to-quote-demo.mp4"
     else:
-        print("[Voiceover] No ELEVENLABS_API_KEY found in .env — rendering 1080p visual walkthrough preview.")
-        print("            (Drop ELEVENLABS_API_KEY into .env and re-run to attach studio human voiceover.)")
-        output_mp4 = OUT_DIR / "print-to-quote-demo-visual.mp4"
+        import time
+        print(f"[Voiceover] Generating expressive neural narration ({DEFAULT_NEURAL_VOICE})...")
+        for s in scenes:
+            mp3 = TMP_DIR / f"{s['id']}.mp3"
+            dur = generate_edge_neural_audio(s["narration"], mp3, DEFAULT_NEURAL_VOICE)
+            s["duration_sec"] = round(dur + pause_sec, 2)
+            audio_items.append((mp3, dur))
+            print(f"  - {s['id']}: {dur:.2f}s spoken", flush=True)
+            time.sleep(0.6)
+
+    master_audio = TMP_DIR / "master_voiceover.wav"
+    concat_scene_audio(audio_items, master_audio, pause_sec=pause_sec)
+    output_mp4 = OUT_DIR / "print-to-quote-demo.mp4"
 
     total_sec = sum(s["duration_sec"] for s in scenes)
     print(f"[Video] Total runtime: {total_sec:.1f}s ({len(scenes)} scenes @ {WIDTH}x{HEIGHT} {FPS}fps)")
