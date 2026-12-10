@@ -1,0 +1,10 @@
+.env
+.env.local
+.DS_Store
+node_modules/
+demo/tmp/
+demo/frames/
+demo/assets/
+demo/output/
+__pycache__/
+*.pyc

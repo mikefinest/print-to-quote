@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Print-to-Quote — 60-Second CNC Blueprint Quoting</title>
+  <meta name="description" content="Turn customer PDF engineering blueprints into ready-to-send CNC machining price quotes in under 60 seconds." />
+
+  <!-- Crisp Typography: Inter + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./styles.css" />
+
+  <!-- PDF.js (Client-side PDF rendering & text extraction) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+  <!-- jsPDF + autoTable (Client-side clean PDF Quote generation) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" defer></script>
+</head>
+<body>
+  <!-- TOP SLATE-INDIGO HEADER -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group" id="brandHomeBtn" role="button" tabindex="0" title="Back to Upload">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <rect x="2.5" y="2.5" width="19" height="19" rx="5" stroke="currentColor" stroke-width="2"/>
+            <path d="M7 9h10M7 13h6M7 17h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="16.5" cy="15.5" r="2.5" fill="#34d399"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Print-to-Quote</div>
+          <div class="brand-sub">CNC Blueprint → Customer Quote in 60s</div>
+        </div>
+      </div>
+
+      <!-- 3-Step Interactive Stepper -->
+      <nav class="stepper" aria-label="Quoting Steps">
+        <button class="step-pill active" data-step="1" id="navStep1">
+          <span class="step-num">1</span>
+          <span class="step-label">Upload Print</span>
+        </button>
+        <span class="step-connector"></span>
+        <button class="step-pill" data-step="2" id="navStep2" disabled>
+          <span class="step-num">2</span>
+          <span class="step-label">Review &amp; Times</span>
+        </button>
+        <span class="step-connector"></span>
+        <button class="step-pill" data-step="3" id="navStep3" disabled>
+          <span class="step-num">3</span>
+          <span class="step-label">Quote &amp; Export</span>
+        </button>
+      </nav>
+
+      <!-- Header Actions -->
+      <div class="header-actions">
+        <button class="header-btn" id="openHistoryBtn" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/>
+          </svg>
+          <span>Quotes</span>
+          <span class="count-badge" id="historyCountBadge">0</span>
+        </button>
+        <button class="header-btn accent-outline" id="openSettingsBtn" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <span>AI &amp; Shop</span>
+          <span class="ai-dot" id="aiStatusDot" title="AI API Key status"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="main-container">
+
+    <!-- ==================== STEP 1: UPLOAD BLUEPRINT ==================== -->
+    <section class="step-view active" id="stepView1">
+      <div class="hero-compact">
+        <div class="hero-eyebrow">
+          <span class="pulse-dot"></span>
+          Built for Small CNC Machine Shops
+        </div>
+        <h1>Drop a customer blueprint.<br/>Send a sharp PDF quote in <span class="gradient-text">under 60 seconds</span>.</h1>
+        <p class="hero-sub">
+          Reads printed drawing specs automatically. <strong>You</strong> stay 100% in control of setup &amp; cycle minutes—zero AI guessing.
+        </p>
+      </div>
+
+      <div class="upload-shell">
+        <div class="dropzone" id="dropzone" aria-label="Upload PDF or image blueprint">
+          <input type="file" id="fileInput" accept=".pdf,image/png,image/jpeg,image/webp" hidden />
+          <div class="dropzone-icon">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <path d="M12 18v-6M9 15l3-3 3 3"/>
+            </svg>
+          </div>
+          <div class="dropzone-title">Drag &amp; drop a PDF or image blueprint here</div>
+          <div class="dropzone-hint">Supports PDF drawings, PNG, JPG &amp; WEBP • Or click to browse files</div>
+          <div class="dropzone-actions">
+            <button type="button" class="btn btn-secondary" id="browseFileBtn">Choose File</button>
+            <button type="button" class="btn btn-emerald btn-lg" id="trySampleMainBtn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+              </svg>
+              Try Sample Drawing (1-Click)
+            </button>
+          </div>
+        </div>
+
+        <!-- Secondary Sample Blueprint Quick Chips -->
+        <div class="sample-strip">
+          <span class="sample-strip-label">Or load another sample print:</span>
+          <div class="sample-chips" id="sampleChips"></div>
+        </div>
+
+        <!-- Subtle Trust Strip (3 crisp badges, zero clutter) -->
+        <div class="trust-row">
+          <div class="trust-item">
+            <span class="trust-icon blue">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </span>
+            <div>
+              <strong>Reads Only Printed Specs</strong>
+              <span>Alloy, tolerances, finish &amp; callouts</span>
+            </div>
+          </div>
+          <div class="trust-item">
+            <span class="trust-icon amber">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            </span>
+            <div>
+              <strong>Estimator-Owned Times</strong>
+              <span>AI never guesses setup or cycle min</span>
+            </div>
+          </div>
+          <div class="trust-item">
+            <span class="trust-icon emerald">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M9 15l2 2 4-4"/></svg>
+            </span>
+            <div>
+              <strong>Instant PDF Quote</strong>
+              <span>10 / 50 / 100 breaks ready to email</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scanning Overlay inside Step 1 -->
+      <div class="scan-overlay hidden" id="scanOverlay" aria-live="polite">
+        <div class="scan-card">
+          <div class="scan-visual">
+            <div class="scan-line"></div>
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="1.6">
+              <rect x="3" y="3" width="18" height="18" rx="2"/>
+              <path d="M7 8h10M7 12h6M7 16h8"/>
+            </svg>
+          </div>
+          <div class="scan-title" id="scanStatusTitle">Reading Engineering Blueprint…</div>
+          <div class="scan-sub" id="scanStatusSub">Extracting printed title block, material, tolerances &amp; finish</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 2: REVIEW SPECS & ENTER TIMES ==================== -->
+    <section class="step-view" id="stepView2">
+      <div class="step-top-bar">
+        <div>
+          <div class="step-kicker">Step 2 of 3 • Review &amp; Estimate</div>
+          <h2 id="step2Heading">Verify Drawing Specs &amp; Enter Machine Times</h2>
+        </div>
+        <div class="step-top-actions">
+          <span class="source-pill" id="extractionSourceBadge">Instant Sample Blueprint</span>
+          <button type="button" class="btn btn-ghost" id="backToStep1Btn">← Change Print</button>
+        </div>
+      </div>
+
+      <div class="warning-banner hidden" id="extractionWarning"></div>
+
+      <div class="workspace-grid">
+        <!-- LEFT COLUMN: Blueprint Preview + Editable Specs Form -->
+        <div class="col-left">
+          <!-- Blueprint Preview Card -->
+          <div class="card blueprint-card">
+            <div class="card-header-row">
+              <div>
+                <span class="card-label">Customer Blueprint</span>
+                <div class="file-chip" id="blueprintFileName">BRK-6061-042_RevC.pdf</div>
+              </div>
+              <button type="button" class="btn btn-sm btn-secondary" id="zoomBlueprintBtn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35M11 8v6M8 11h6"/>
+                </svg>
+                Inspect Print
+              </button>
+            </div>
+            <div class="blueprint-stage" id="blueprintPreviewContainer"></div>
+          </div>
+
+          <!-- Editable Extracted Specs Form -->
+          <div class="card specs-card">
+            <div class="card-header-row">
+              <div>
+                <span class="card-label">Extracted Drawing Specs</span>
+                <p class="card-sub">Every field is editable—verify against the title block above.</p>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <label class="field span-2">
+                <span>Part Name</span>
+                <input type="text" id="specPartName" placeholder="e.g. 6061 Aluminum Mounting Bracket" />
+              </label>
+
+              <label class="field">
+                <span>Part Number</span>
+                <input type="text" id="specPartNumber" class="mono" placeholder="e.g. BRK-6061-042" />
+              </label>
+
+              <label class="field">
+                <span>Revision</span>
+                <input type="text" id="specRevision" class="mono" placeholder="e.g. C" />
+              </label>
+
+              <label class="field">
+                <span>Customer / RFQ Account</span>
+                <input type="text" id="specCustomer" placeholder="e.g. Apex Robotics Systems" />
+              </label>
+
+              <label class="field">
+                <span>Material Alloy</span>
+                <select id="specMaterial"></select>
+              </label>
+
+              <label class="field">
+                <span>Stock Envelope (L × W × H)</span>
+                <input type="text" id="specDimensions" class="mono" placeholder='4.500" x 2.750" x 0.625"' />
+              </label>
+
+              <label class="field">
+                <span>Tightest Tolerance</span>
+                <input type="text" id="specTolerances" class="mono" placeholder='±0.005" general | ±0.001" bore' />
+              </label>
+
+              <label class="field">
+                <span>Finish / Outside Process</span>
+                <select id="specFinish"></select>
+              </label>
+
+              <label class="field">
+                <span>Surface Roughness</span>
+                <input type="text" id="specSurface" class="mono" placeholder="e.g. 63 Ra max" />
+              </label>
+
+              <!-- Material & Finishing Cost Overrides -->
+              <label class="field">
+                <span>Raw Material Cost / pc ($) <em class="hint-inline" id="materialWeightHint"></em></span>
+                <div class="input-prefix">
+                  <span>$</span>
+                  <input type="number" id="specRawMatCost" min="0" step="0.25" class="mono" />
+                </div>
+              </label>
+
+              <label class="field">
+                <span>Outside Finish ($/pc | Lot Min $)</span>
+                <div class="split-inputs">
+                  <div class="input-prefix">
+                    <span>$</span>
+                    <input type="number" id="specFinishPerPc" min="0" step="0.25" class="mono" title="Finishing cost per piece" />
+                  </div>
+                  <div class="input-prefix">
+                    <span>Min</span>
+                    <input type="number" id="specFinishLotMin" min="0" step="5" class="mono" title="Finishing lot minimum" />
+                  </div>
+                </div>
+              </label>
+
+              <!-- Quantity Breaks -->
+              <div class="field span-2">
+                <span>Quantity Breaks (live pricing columns)</span>
+                <div class="qty-break-row">
+                  <input type="number" class="qty-input mono" id="qtyBreak1" min="1" value="10" aria-label="Quantity break 1" />
+                  <input type="number" class="qty-input mono" id="qtyBreak2" min="1" value="50" aria-label="Quantity break 2" />
+                  <input type="number" class="qty-input mono" id="qtyBreak3" min="1" value="100" aria-label="Quantity break 3" />
+                  <input type="number" class="qty-input mono optional" id="qtyBreak4" min="1" placeholder="+ Optional" aria-label="Optional 4th quantity break" />
+                </div>
+              </div>
+
+              <label class="field span-2">
+                <span>Drawing Callouts &amp; Notes</span>
+                <textarea id="specNotes" rows="2" placeholder="Threads, counterbores, certs, deburr requirements…"></textarea>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN (STICKY): Human-Only Estimator Time Entry + Live Price Preview -->
+        <div class="col-right">
+          <!-- Strict Human Estimator Time Card -->
+          <div class="card times-card">
+            <div class="estimator-badge">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+              Human Estimator Input Only — AI Never Guesses Times
+            </div>
+
+            <div class="time-input-group">
+              <label for="inputSetupMinutes" class="time-label">
+                <span>Setup Time</span>
+                <span class="unit-tag">Minutes (total lot)</span>
+              </label>
+              <div class="stepper-input">
+                <button type="button" class="step-adj" data-target="inputSetupMinutes" data-delta="-5" aria-label="Decrease setup minutes by 5">−5</button>
+                <input type="number" id="inputSetupMinutes" min="0" step="1" placeholder="e.g. 45" class="mono big-num-input" autocomplete="off" />
+                <button type="button" class="step-adj" data-target="inputSetupMinutes" data-delta="5" aria-label="Increase setup minutes by 5">+5</button>
+              </div>
+              <div class="time-helper">Fixture, tool offsets, probing &amp; first-article check</div>
+            </div>
+
+            <div class="time-input-group">
+              <label for="inputCycleMinutes" class="time-label">
+                <span>Cycle Time</span>
+                <span class="unit-tag">Minutes / part</span>
+              </label>
+              <div class="stepper-input">
+                <button type="button" class="step-adj" data-target="inputCycleMinutes" data-delta="-1" aria-label="Decrease cycle minutes by 1">−1</button>
+                <input type="number" id="inputCycleMinutes" min="0" step="0.5" placeholder="e.g. 12" class="mono big-num-input" autocomplete="off" />
+                <button type="button" class="step-adj" data-target="inputCycleMinutes" data-delta="1" aria-label="Increase cycle minutes by 1">+1</button>
+              </div>
+              <div class="time-helper">Spindle runtime + part load/unload per piece</div>
+            </div>
+
+            <!-- Inline quick shop rate pill -->
+            <div class="inline-rate-bar">
+              <div class="rate-chip">
+                <span>Shop Rate</span>
+                <div class="mini-input-wrap">
+                  <span>$</span>
+                  <input type="number" id="step2ShopRate" min="1" step="5" class="mono" />
+                  <span>/hr</span>
+                </div>
+              </div>
+              <div class="rate-chip">
+                <span>Mat. Markup</span>
+                <div class="mini-input-wrap">
+                  <input type="number" id="step2MatMarkup" min="0" step="5" class="mono" />
+                  <span>%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- LIVE PRICE PREVIEW CARD -->
+          <div class="card live-price-card" id="livePriceCard">
+            <div class="live-header">
+              <div class="live-title">
+                <span class="live-dot"></span>
+                Live Quote Preview
+              </div>
+              <span class="live-meta" id="liveSetupSummary">Enter times above</span>
+            </div>
+
+            <div class="live-empty-state" id="liveEmptyState">
+              <p>Type your shop's <strong>Setup Minutes</strong> and <strong>Cycle Minutes</strong> above to watch per-piece and lot prices update live.</p>
+            </div>
+
+            <div class="live-tiers hidden" id="liveTiersContainer"></div>
+
+            <button type="button" class="btn btn-blue btn-lg btn-block" id="goToStep3Btn" disabled>
+              Build Customer Quote &amp; PDF
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M5 12h14M13 5l7 7-7 7"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 3: QUOTE, PRICING & EXPORT ==================== -->
+    <section class="step-view" id="stepView3">
+      <div class="step-top-bar">
+        <div>
+          <div class="step-kicker">Step 3 of 3 • Finalize &amp; Send</div>
+          <h2>Ready-to-Send Customer Quote</h2>
+        </div>
+        <div class="step-top-actions">
+          <button type="button" class="btn btn-ghost" id="backToStep2Btn">← Edit Specs &amp; Times</button>
+          <button type="button" class="btn btn-secondary" id="startNewQuoteBtn">+ New Quote</button>
+        </div>
+      </div>
+
+      <!-- Live Pricing Knobs Bar -->
+      <div class="card pricing-controls-bar">
+        <div class="control-item">
+          <label for="step3ShopRate">Shop Hourly Rate</label>
+          <div class="input-prefix">
+            <span>$</span>
+            <input type="number" id="step3ShopRate" min="1" step="5" class="mono" />
+            <span class="suffix">/hr</span>
+          </div>
+        </div>
+        <div class="control-item">
+          <label for="step3MatMarkup">Material Markup</label>
+          <div class="input-prefix">
+            <input type="number" id="step3MatMarkup" min="0" step="5" class="mono" />
+            <span class="suffix">%</span>
+          </div>
+        </div>
+        <div class="control-item">
+          <label for="step3LeadTime">Est. Lead Time</label>
+          <input type="text" id="step3LeadTime" placeholder="7–10 Business Days" />
+        </div>
+        <div class="control-item">
+          <label for="step3ValidDays">Valid For (Days)</label>
+          <input type="number" id="step3ValidDays" min="7" max="180" step="1" class="mono" />
+        </div>
+      </div>
+
+      <!-- Executive Customer Quote Card -->
+      <div class="card quote-sheet" id="quoteSheetCard">
+        <div class="quote-sheet-header">
+          <div>
+            <div class="quote-shop-name" id="quoteShopName">Precision CNC Works LLC</div>
+            <div class="quote-shop-meta" id="quoteShopMeta">Grand Rapids, MI • quotes@precisioncncworks.com</div>
+          </div>
+          <div class="quote-id-box">
+            <span class="quote-status-badge">Ready to Send</span>
+            <div class="quote-number mono" id="quoteIdDisplay">QT-2026-1043</div>
+            <div class="quote-date" id="quoteDateDisplay"></div>
+          </div>
+        </div>
+
+        <div class="quote-meta-grid">
+          <div class="meta-block">
+            <span class="meta-label">Customer</span>
+            <strong id="qCustomer">—</strong>
+          </div>
+          <div class="meta-block">
+            <span class="meta-label">Part &amp; Number</span>
+            <strong id="qPart">—</strong>
+          </div>
+          <div class="meta-block">
+            <span class="meta-label">Material &amp; Envelope</span>
+            <strong id="qMaterial">—</strong>
+          </div>
+          <div class="meta-block">
+            <span class="meta-label">Tolerance &amp; Finish</span>
+            <strong id="qFinish">—</strong>
+          </div>
+        </div>
+
+        <!-- Quantity-Break Pricing Table -->
+        <div class="table-wrap">
+          <table class="pricing-table">
+            <thead>
+              <tr>
+                <th>Quantity</th>
+                <th>Setup / pc</th>
+                <th>Machining / pc</th>
+                <th>Material + Markup</th>
+                <th>Finish / pc</th>
+                <th class="num-col">Unit Price</th>
+                <th class="num-col">Extended Total</th>
+                <th class="center-col">Break Savings</th>
+              </tr>
+            </thead>
+            <tbody id="quotePricingBody"></tbody>
+          </table>
+        </div>
+
+        <div class="quote-estimator-footnote" id="quoteEstimatorFootnote"></div>
+
+        <!-- Primary Export & Save Actions -->
+        <div class="quote-action-bar">
+          <button type="button" class="btn btn-emerald btn-lg" id="exportPdfBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Export Clean PDF Quote
+          </button>
+
+          <button type="button" class="btn btn-blue btn-lg" id="saveQuoteBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+              <polyline points="17 21 17 13 7 13 7 21"/>
+              <polyline points="7 3 7 8 15 8"/>
+            </svg>
+            Save to Quote History
+          </button>
+
+          <button type="button" class="btn btn-secondary" id="copySummaryBtn">
+            Copy Email Summary
+          </button>
+        </div>
+      </div>
+
+      <!-- Inline Searchable Quote History Section -->
+      <div class="card history-card" id="inlineHistorySection">
+        <div class="history-header">
+          <div>
+            <h3>Quote History</h3>
+            <p class="card-sub">Search saved quotes by part #, customer, or material—reload or re-export anytime.</p>
+          </div>
+          <div class="search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+            </svg>
+            <input type="search" id="inlineHistorySearch" placeholder="Search quote #, part, customer, alloy…" />
+          </div>
+        </div>
+        <div class="history-list" id="inlineHistoryList"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== BLUEPRINT ZOOM LIGHTBOX ==================== -->
+  <div class="modal-backdrop hidden" id="blueprintModal" role="dialog" aria-modal="true" aria-label="Inspect Blueprint">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h3 id="modalBlueprintTitle">Blueprint Inspector</h3>
+        <button type="button" class="icon-close" data-close-modal="blueprintModal" aria-label="Close">×</button>
+      </div>
+      <div class="modal-blueprint-body" id="modalBlueprintBody"></div>
+    </div>
+  </div>
+
+  <!-- ==================== QUOTE HISTORY MODAL (FROM HEADER) ==================== -->
+  <div class="modal-backdrop hidden" id="historyModal" role="dialog" aria-modal="true" aria-label="Quote History">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <div>
+          <h3>Saved Quote History</h3>
+          <p class="card-sub">Click any quote to reopen in the estimator or export its PDF.</p>
+        </div>
+        <button type="button" class="icon-close" data-close-modal="historyModal" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="search-box full-width">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+          </svg>
+          <input type="search" id="modalHistorySearch" placeholder="Filter by Quote #, Part Name, Customer, or Material…" />
+        </div>
+        <div class="history-list" id="modalHistoryList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SETTINGS MODAL (AI KEYS & SHOP PROFILE) ==================== -->
+  <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true" aria-label="AI Extraction & Shop Settings">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3>AI Blueprint Extraction &amp; Shop Profile</h3>
+          <p class="card-sub">Saved locally in your browser. Keys are never stored on a server.</p>
+        </div>
+        <button type="button" class="icon-close" data-close-modal="settingsModal" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="settings-section">
+          <div class="settings-section-title">1. AI Vision PDF Extraction (Optional BYOK)</div>
+          <p class="settings-help">
+            Sample drawings &amp; embedded PDF text work instantly with zero key. Add an OpenAI, Gemini, or Claude key to extract scanned/image prints with AI vision (strictly reading printed specs only).
+          </p>
+          <div class="form-grid-2">
+            <label class="field">
+              <span>AI Provider</span>
+              <select id="settingAiProvider">
+                <option value="openai">OpenAI (GPT-4o Vision)</option>
+                <option value="gemini">Google Gemini (2.5 Flash)</option>
+                <option value="anthropic">Anthropic (Claude Sonnet)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>API Key</span>
+              <input type="password" id="settingAiKey" placeholder="sk-… / AIza… / sk-ant-…" autocomplete="off" />
+            </label>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-section-title">2. Shop Profile (Printed on PDF Quotes)</div>
+          <div class="form-grid-2">
+            <label class="field span-2">
+              <span>Machine Shop Name</span>
+              <input type="text" id="settingShopName" />
+            </label>
+            <label class="field">
+              <span>Estimator / Contact</span>
+              <input type="text" id="settingContactName" />
+            </label>
+            <label class="field">
+              <span>City, State</span>
+              <input type="text" id="settingShopLocation" />
+            </label>
+            <label class="field">
+              <span>Email</span>
+              <input type="email" id="settingShopEmail" />
+            </label>
+            <label class="field">
+              <span>Phone</span>
+              <input type="text" id="settingShopPhone" />
+            </label>
+            <label class="field span-2">
+              <span>Quote Terms &amp; Conditions</span>
+              <textarea id="settingTerms" rows="2"></textarea>
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" id="clearAiKeyBtn">Clear AI Key</button>
+        <button type="button" class="btn btn-blue" id="saveSettingsBtn">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
