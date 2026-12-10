@@ -80,13 +80,13 @@ html, body {
 }
 
 .header-inner {
-  max-width: 1260px;
+  max-width: 1280px;
   margin: 0 auto;
-  padding: 14px 24px;
+  padding: 12px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
 }
 
 .brand-group {
@@ -117,8 +117,9 @@ html, body {
 
 .brand-sub {
   color: #93c5fd;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 500;
+  white-space: nowrap;
 }
 
 /* Stepper */
@@ -135,15 +136,16 @@ html, body {
 .step-pill {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 7px 14px;
+  gap: 7px;
+  padding: 6px 12px;
   border-radius: 999px;
   border: none;
   background: transparent;
   color: #94a3b8;
   font-family: inherit;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -206,15 +208,16 @@ html, body {
 .header-btn {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 8px 13px;
+  gap: 6px;
+  padding: 7px 11px;
   border-radius: 10px;
   border: 1px solid rgba(148, 163, 184, 0.26);
   background: rgba(255, 255, 255, 0.07);
   color: #e2e8f0;
   font-family: inherit;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   transition: all 0.18s ease;
 }
@@ -1549,8 +1552,284 @@ textarea:focus {
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* ==================== HOW IT WORKS QUICK GUIDE ==================== */
+.how-it-works-drawer {
+  background: linear-gradient(180deg, #172554 0%, #1e1b4b 100%);
+  border-bottom: 1px solid rgba(96, 165, 250, 0.28);
+  box-shadow: 0 14px 32px -12px rgba(15, 23, 42, 0.35);
+  animation: fadeSlideIn 0.2s ease;
+}
+
+.how-it-works-inner {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 16px 24px 20px;
+}
+
+.how-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.how-eyebrow {
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #6ee7b7;
+}
+
+.how-close-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.how-close-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.how-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.how-step-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px 15px;
+  border-radius: 13px;
+  background: rgba(15, 23, 42, 0.52);
+  border: 1px solid rgba(147, 197, 253, 0.22);
+}
+
+.how-step-num {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #2563eb 0%, #10b981 100%);
+  color: #ffffff;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.how-step-card strong {
+  display: block;
+  color: #ffffff;
+  font-size: 0.9rem;
+  margin-bottom: 3px;
+}
+
+.how-step-card p {
+  margin: 0;
+  color: #cbd5e1;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+/* ==================== YOUR RATES, YOUR MATH PANEL (STEP 2) ==================== */
+.rates-panel {
+  margin-top: 16px;
+  padding: 15px 15px 14px;
+  border-radius: 13px;
+  background: linear-gradient(180deg, #eff6ff 0%, #f8fafc 100%);
+  border: 1.5px solid rgba(37, 99, 235, 0.26);
+}
+
+.rates-panel-head {
+  margin-bottom: 12px;
+}
+
+.rates-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 7px;
+  background: var(--blue-600);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.rates-helper {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-700);
+  line-height: 1.4;
+}
+
+.rates-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.rate-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.rate-field.span-2 {
+  grid-column: span 2;
+}
+
+.rate-field > span {
+  font-size: 0.73rem;
+  font-weight: 700;
+  color: var(--ink-700);
+}
+
+.split-mini-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+/* ==================== SHOW PRICING FORMULA TOGGLE (STEP 3) ==================== */
+.quote-footnote-row {
+  padding: 10px 28px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.quote-footnote-row .quote-estimator-footnote {
+  padding: 0;
+}
+
+.formula-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(37, 99, 235, 0.3);
+  background: var(--blue-50);
+  color: var(--blue-700);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.formula-toggle-btn:hover {
+  background: var(--blue-100);
+  border-color: var(--blue-600);
+}
+
+.formula-toggle-btn .chev-icon {
+  transition: transform 0.2s ease;
+}
+
+.formula-toggle-btn[aria-expanded="true"] .chev-icon {
+  transform: rotate(180deg);
+}
+
+.formula-box {
+  margin: 0 28px 20px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #f8fafc 0%, #eff6ff 100%);
+  border: 1.5px solid rgba(37, 99, 235, 0.22);
+  animation: fadeSlideIn 0.2s ease;
+}
+
+.formula-equation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.eq-pill {
+  padding: 5px 11px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.eq-pill.blue { background: var(--blue-100); color: var(--blue-700); }
+.eq-pill.indigo { background: #e0e7ff; color: #3730a3; }
+.eq-pill.amber { background: var(--amber-100); color: #92400e; }
+.eq-pill.slate { background: #e2e8f0; color: var(--ink-700); }
+.eq-pill.emerald { background: var(--emerald-600); color: #ffffff; }
+
+.eq-op {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 800;
+  color: var(--ink-500);
+}
+
+.formula-breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.formula-item {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid var(--border-soft);
+}
+
+.formula-item strong {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--ink-500);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+
+.formula-item span {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-900);
+  line-height: 1.38;
+}
+
+.formula-worked-example {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #0f172a;
+  color: #6ee7b7;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
 /* ==================== RESPONSIVE ==================== */
 @media (max-width: 980px) {
+  .how-steps-grid,
+  .formula-breakdown-grid {
+    grid-template-columns: 1fr;
+  }
   .header-inner {
     flex-wrap: wrap;
   }
@@ -1574,6 +1853,7 @@ textarea:focus {
 @media (max-width: 640px) {
   .trust-row,
   .form-grid-2,
+  .rates-grid-2,
   .pricing-controls-bar,
   .quote-meta-grid {
     grid-template-columns: 1fr;

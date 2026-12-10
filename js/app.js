@@ -493,7 +493,7 @@ function renderStep2UI() {
 
 function updateMaterialWeightHint(weightLb) {
   const hint = $('materialWeightHint');
-  hint.textContent = weightLb > 0 ? `(~${weightLb} lb billet)` : '';
+  hint.textContent = weightLb > 0 ? `(${weightLb} lb)` : '';
 }
 
 function hasValidEstimatorTimes() {
@@ -635,6 +635,14 @@ function bindStep3Events() {
   $('inlineHistorySearch').addEventListener('input', (e) => {
     renderHistoryLists(e.target.value);
   });
+
+  $('toggleFormulaBtn').addEventListener('click', () => {
+    const box = $('pricingFormulaBox');
+    const isHidden = box.classList.toggle('hidden');
+    const expanded = !isHidden;
+    $('toggleFormulaBtn').setAttribute('aria-expanded', String(expanded));
+    $('toggleFormulaLabel').textContent = expanded ? 'Hide Pricing Formula' : 'Show Pricing Formula';
+  });
 }
 
 function renderStep3UI() {
@@ -694,6 +702,54 @@ function renderQuoteTableOnly() {
 
   $('quoteEstimatorFootnote').textContent =
     `Estimator Basis: ${state.quote.setupMinutes} min setup (${formatCurrency(pricing.setupTotalCost)} lot) + ${state.quote.cycleMinutes} min/pc cycle @ $${state.shopSettings.shopHourlyRate}/hr • Raw material ${formatCurrency(state.quote.rawMaterialPerPiece)}/pc + ${state.shopSettings.materialMarkupPct}% markup.`;
+
+  renderPricingFormulaBox(pricing);
+}
+
+function renderPricingFormulaBox(pricing) {
+  const grid = $('formulaBreakdownGrid');
+  const worked = $('formulaWorkedExample');
+  if (!grid || !worked) return;
+
+  const rate = state.shopSettings.shopHourlyRate;
+  const markup = state.shopSettings.materialMarkupPct;
+  const setupMin = parseFloat(state.quote.setupMinutes) || 0;
+  const cycleMin = parseFloat(state.quote.cycleMinutes) || 0;
+  const rawMat = Number(state.quote.rawMaterialPerPiece) || 0;
+  const finPc = Number(state.quote.finishPerPiece) || 0;
+  const finMin = Number(state.quote.finishLotMin) || 0;
+
+  const finishFormulaText =
+    finPc > 0 || finMin > 0
+      ? `max(${formatCurrency(finPc)} × Qty, ${formatCurrency(finMin)} min) ÷ Qty`
+      : '$0.00 (As Machined)';
+
+  grid.innerHTML = `
+    <div class="formula-item">
+      <strong>Setup / pc</strong>
+      <span>(${setupMin} min ÷ 60 × $${rate}/hr) ÷ Qty = ${formatCurrency(pricing.setupTotalCost)} ÷ Qty</span>
+    </div>
+    <div class="formula-item">
+      <strong>Machining / pc</strong>
+      <span>(${cycleMin} min ÷ 60) × $${rate}/hr = ${formatCurrency(pricing.machiningPerPiece)}</span>
+    </div>
+    <div class="formula-item">
+      <strong>Material w/ Markup</strong>
+      <span>${formatCurrency(rawMat)} × (1 + ${markup}%) = ${formatCurrency(pricing.materialMarkedUpPerPiece)}</span>
+    </div>
+    <div class="formula-item">
+      <strong>Finish / pc</strong>
+      <span>${finishFormulaText}</span>
+    </div>
+  `;
+
+  if (pricing.rows.length > 0) {
+    const r = pricing.rows[0];
+    worked.textContent =
+      `Live check (${r.qty} pcs): ${formatCurrency(r.setupPerPiece)} setup + ${formatCurrency(r.machiningPerPiece)} machining + ${formatCurrency(r.materialPerPiece)} material + ${formatCurrency(r.finishPerPiece)} finish = ${formatCurrency(r.unitPrice)} / ea`;
+  } else {
+    worked.textContent = '';
+  }
 }
 
 function saveCurrentQuote() {
@@ -833,6 +889,17 @@ function loadQuoteFromHistory(rec) {
 // ==================== HEADER & MODALS ====================
 function bindHeaderAndModalEvents() {
   $('brandHomeBtn').addEventListener('click', () => goToStep(1));
+
+  // Collapsible "How it works" 3-step quick guide
+  const toggleHow = (forceClose = false) => {
+    const drawer = $('howItWorksDrawer');
+    const btn = $('toggleHowItWorksBtn');
+    const shouldHide = forceClose ? true : !drawer.classList.contains('hidden');
+    drawer.classList.toggle('hidden', shouldHide);
+    btn.setAttribute('aria-expanded', String(!shouldHide));
+  };
+  $('toggleHowItWorksBtn').addEventListener('click', () => toggleHow(false));
+  $('closeHowItWorksBtn').addEventListener('click', () => toggleHow(true));
 
   [1, 2, 3].forEach((n) => {
     $(`navStep${n}`).addEventListener('click', () => {

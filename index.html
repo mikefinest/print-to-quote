@@ -57,6 +57,12 @@
 
       <!-- Header Actions -->
       <div class="header-actions">
+        <button class="header-btn" id="toggleHowItWorksBtn" type="button" aria-expanded="false" aria-controls="howItWorksDrawer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+          <span>How it works</span>
+        </button>
         <button class="header-btn" id="openHistoryBtn" type="button">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/>
@@ -74,6 +80,39 @@
       </div>
     </div>
   </header>
+
+  <!-- COLLAPSIBLE 3-STEP QUICK GUIDE -->
+  <div class="how-it-works-drawer hidden" id="howItWorksDrawer" role="region" aria-label="How Print-to-Quote works">
+    <div class="how-it-works-inner">
+      <div class="how-header">
+        <span class="how-eyebrow">Quick 5-Second Guide</span>
+        <button type="button" class="how-close-btn" id="closeHowItWorksBtn" aria-label="Close How it works">×</button>
+      </div>
+      <div class="how-steps-grid">
+        <div class="how-step-card">
+          <span class="how-step-num">1</span>
+          <div>
+            <strong>Upload PDF print</strong>
+            <p>Drop a customer blueprint—or click <em>Try Sample Drawing</em> to test in 1 click.</p>
+          </div>
+        </div>
+        <div class="how-step-card">
+          <span class="how-step-num">2</span>
+          <div>
+            <strong>Verify specs &amp; enter your machine times</strong>
+            <p>AI only reads printed specs. You enter Setup &amp; Cycle minutes—zero AI guessing.</p>
+          </div>
+        </div>
+        <div class="how-step-card">
+          <span class="how-step-num">3</span>
+          <div>
+            <strong>Export PDF quote using your own shop rates</strong>
+            <p>Instant 10 / 50 / 100 quantity breaks using your hourly rate &amp; markup, ready to email.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- MAIN WORKSPACE -->
   <main class="main-container">
@@ -258,29 +297,6 @@
                 <input type="text" id="specSurface" class="mono" placeholder="e.g. 63 Ra max" />
               </label>
 
-              <!-- Material & Finishing Cost Overrides -->
-              <label class="field">
-                <span>Raw Material Cost / pc ($) <em class="hint-inline" id="materialWeightHint"></em></span>
-                <div class="input-prefix">
-                  <span>$</span>
-                  <input type="number" id="specRawMatCost" min="0" step="0.25" class="mono" />
-                </div>
-              </label>
-
-              <label class="field">
-                <span>Outside Finish ($/pc | Lot Min $)</span>
-                <div class="split-inputs">
-                  <div class="input-prefix">
-                    <span>$</span>
-                    <input type="number" id="specFinishPerPc" min="0" step="0.25" class="mono" title="Finishing cost per piece" />
-                  </div>
-                  <div class="input-prefix">
-                    <span>Min</span>
-                    <input type="number" id="specFinishLotMin" min="0" step="5" class="mono" title="Finishing lot minimum" />
-                  </div>
-                </div>
-              </label>
-
               <!-- Quantity Breaks -->
               <div class="field span-2">
                 <span>Quantity Breaks (live pricing columns)</span>
@@ -337,22 +353,56 @@
               <div class="time-helper">Spindle runtime + part load/unload per piece</div>
             </div>
 
-            <!-- Inline quick shop rate pill -->
-            <div class="inline-rate-bar">
-              <div class="rate-chip">
-                <span>Shop Rate</span>
-                <div class="mini-input-wrap">
-                  <span>$</span>
-                  <input type="number" id="step2ShopRate" min="1" step="5" class="mono" />
-                  <span>/hr</span>
-                </div>
+            <!-- YOUR RATES, YOUR MATH -->
+            <div class="rates-panel">
+              <div class="rates-panel-head">
+                <span class="rates-badge">Your Rates, Your Math</span>
+                <p class="rates-helper">Set your shop's own rates once—Print-to-Quote never guesses your prices.</p>
               </div>
-              <div class="rate-chip">
-                <span>Mat. Markup</span>
-                <div class="mini-input-wrap">
-                  <input type="number" id="step2MatMarkup" min="0" step="5" class="mono" />
-                  <span>%</span>
-                </div>
+              <div class="rates-grid-2">
+                <label class="rate-field">
+                  <span>Shop Hourly Rate</span>
+                  <div class="mini-input-wrap">
+                    <span>$</span>
+                    <input type="number" id="step2ShopRate" min="1" step="5" class="mono" />
+                    <span>/hr</span>
+                  </div>
+                </label>
+
+                <label class="rate-field">
+                  <span>Material Markup</span>
+                  <div class="mini-input-wrap">
+                    <input type="number" id="step2MatMarkup" min="0" step="5" class="mono" />
+                    <span>%</span>
+                  </div>
+                </label>
+
+                <label class="rate-field">
+                  <span>Material Cost <em class="hint-inline" id="materialWeightHint"></em></span>
+                  <div class="mini-input-wrap">
+                    <span>$</span>
+                    <input type="number" id="specRawMatCost" min="0" step="0.25" class="mono" />
+                    <span>/pc</span>
+                  </div>
+                </label>
+
+                <label class="rate-field">
+                  <span>Finish Cost ($/pc)</span>
+                  <div class="mini-input-wrap">
+                    <span>$</span>
+                    <input type="number" id="specFinishPerPc" min="0" step="0.25" class="mono" title="Finishing cost per piece" />
+                    <span>/pc</span>
+                  </div>
+                </label>
+
+                <label class="rate-field span-2">
+                  <span>Outside Finish Lot Minimum (if applicable)</span>
+                  <div class="mini-input-wrap">
+                    <span>$</span>
+                    <input type="number" id="specFinishLotMin" min="0" step="5" class="mono" title="Finishing lot minimum" />
+                    <span>lot min</span>
+                  </div>
+                </label>
               </div>
             </div>
           </div>
@@ -476,7 +526,35 @@
           </table>
         </div>
 
-        <div class="quote-estimator-footnote" id="quoteEstimatorFootnote"></div>
+        <div class="quote-footnote-row">
+          <div class="quote-estimator-footnote" id="quoteEstimatorFootnote"></div>
+          <button type="button" class="formula-toggle-btn" id="toggleFormulaBtn" aria-expanded="false" aria-controls="pricingFormulaBox">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="12" y2="14"/>
+            </svg>
+            <span id="toggleFormulaLabel">Show Pricing Formula</span>
+            <svg class="chev-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Plain-English Transparent Pricing Formula Box -->
+        <div class="formula-box hidden" id="pricingFormulaBox">
+          <div class="formula-equation">
+            <span class="eq-pill blue">Setup / pc</span>
+            <span class="eq-op">+</span>
+            <span class="eq-pill indigo">Machining / pc</span>
+            <span class="eq-op">+</span>
+            <span class="eq-pill amber">Material w/ Markup</span>
+            <span class="eq-op">+</span>
+            <span class="eq-pill slate">Finish / pc</span>
+            <span class="eq-op">=</span>
+            <span class="eq-pill emerald">Unit Price</span>
+          </div>
+          <div class="formula-breakdown-grid" id="formulaBreakdownGrid"></div>
+          <div class="formula-worked-example mono" id="formulaWorkedExample"></div>
+        </div>
 
         <!-- Primary Export & Save Actions -->
         <div class="quote-action-bar">
